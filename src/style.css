@@ -15,7 +15,7 @@ button { border: 0; border-radius: 999px; padding: 15px 30px; background: #ff9d5
 button:active { transform: translateY(3px); box-shadow: 0 2px 0 #df7940; }
 .welcome-card small { display: block; margin-top: 20px; color: #587084; }
 .mode-label { display:block; margin:20px 0 8px; font-weight:800; }
-#learning-mode { width:min(100%,320px); margin:0 auto 22px; display:block; padding:13px 16px; border:2px solid #b9e1ef; border-radius:16px; background:#fff; color:#17324d; font:700 1rem inherit; }
+#learning-mode { width:min(100%,320px); margin:0 auto 22px; display:block; padding:13px 16px; border:2px solid #b9e1ef; border-radius:16px; background:#fff; color:#17324d; font:700 1rem system-ui,sans-serif; }
 .status { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; color: white; background: #17324dbb; font-weight: 700; text-align: center; }
 .top-controls { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
 .small-button { padding: 10px 16px; font-size: .9rem; }
