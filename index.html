@@ -22,6 +22,7 @@
             <option value="animals">Animals</option><option value="everyday">Everyday objects</option>
           </select>
           <button id="start-button" onclick="document.querySelector('#status').textContent='Getting the camera ready…';document.dispatchEvent(new Event('bubble-catcher-start'))">Let's play!</button>
+          <a class="tv-mode-link" href="/tv/">Play on a TV</a>
           <small>Camera access is used locally. Nothing is recorded.</small>
         </div>
       </section>
@@ -36,6 +37,7 @@
           <h2>Could not start the game</h2>
           <p id="error-message">Please allow camera access and try again.</p>
           <button id="retry-button">Try again</button>
+          <a class="tv-mode-link" href="/tv/">Use a phone or laptop camera</a>
         </div>
       </section>
     </main>

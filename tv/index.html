@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#83d7f4" />
+    <title>Bubble Catcher TV</title>
+  </head>
+  <body class="tv-page">
+    <main id="tv-app">
+      <canvas id="game-canvas" hidden></canvas>
+      <section id="setup-screen" class="tv-screen">
+        <div class="tv-card">
+          <p class="tv-eyebrow">PLAY • POP • LEARN</p>
+          <h1>Bubble Catcher</h1>
+          <h2>Play on your TV</h2>
+          <p class="tv-intro">Use your phone or laptop camera to help catch bubbles on the big screen.</p>
+          <button id="create-room-button" class="tv-button">Connect a camera</button>
+          <div id="pairing-panel" hidden>
+            <p class="pairing-label">On your phone or laptop, open</p>
+            <p class="controller-address">bubble-catcher.vercel.app/camera</p>
+            <p class="pairing-label">Then enter this code</p>
+            <div id="room-code" class="room-code" aria-label="TV connection code"></div>
+            <p id="connection-status" class="connection-status" aria-live="polite">Waiting for your camera…</p>
+            <label class="mode-label" for="learning-mode">Choose what to learn</label>
+            <select id="learning-mode" aria-label="Choose a learning mode">
+              <option value="letters">Letters</option><option value="numbers">Numbers</option>
+              <option value="colours">Colours</option><option value="shapes">Shapes</option>
+              <option value="animals">Animals</option><option value="everyday">Everyday objects</option>
+            </select>
+            <button id="start-game-button" class="tv-button" disabled>Let's play!</button>
+          </div>
+          <p class="privacy-note">Only hand positions are shared. Camera video stays on your phone or laptop.</p>
+          <a href="/" class="return-link">Play on this device instead</a>
+        </div>
+      </section>
+      <div class="tv-controls" hidden>
+        <button id="pause-button" class="tv-small-button">Pause</button>
+        <button id="repeat-prompt-button" class="tv-small-button">Hear prompt</button>
+        <button id="sound-button" class="tv-small-button" aria-pressed="true">Sound on</button>
+      </div>
+      <section id="status" class="tv-status" aria-live="polite" hidden></section>
+    </main>
+    <script type="module" src="../src/tv.ts"></script>
+  </body>
+</html>

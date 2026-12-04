@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+:root { font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; color: #17324d; }
+html, body, #tv-app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+.tv-page, .camera-page { min-height: 100%; margin: 0; background: linear-gradient(135deg, #86d8f4, #f8dcf0); }
+#tv-app { position: relative; background: linear-gradient(135deg, #86d8f4, #f8dcf0); }
+#game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+[hidden] { display: none !important; }
+.tv-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(20px, 4vw, 72px); background: linear-gradient(135deg, #86d8f455, #f8dcf055); }
+.tv-card { width: min(92vw, 1050px); max-height: 94vh; overflow-y: auto; padding: clamp(28px, 4vw, 64px); border: 2px solid #ffffffc9; border-radius: 38px; text-align: center; background: #fffffff2; box-shadow: 0 24px 80px #17456730; }
+.tv-eyebrow { margin: 0 0 8px; color: #4b9bbd; font-size: clamp(.78rem, 1.3vw, 1rem); font-weight: 900; letter-spacing: .18em; }
+.tv-card h1, .controller-header h1 { margin: 6px 0; color: #24668c; font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: 1.05; }
+.tv-card h2 { margin: 16px 0 8px; font-size: clamp(1.8rem, 3vw, 3rem); }
+.tv-intro { max-width: 720px; margin: 14px auto 28px; font-size: clamp(1.2rem, 2vw, 1.8rem); line-height: 1.4; }
+.tv-button, .tv-small-button { min-height: 64px; border: 0; border-radius: 999px; padding: 14px 34px; color: #452c20; background: #ff9d5c; box-shadow: 0 6px 0 #df7940; font: 900 clamp(1.2rem, 2vw, 1.8rem) system-ui, sans-serif; cursor: pointer; }
+.tv-button:focus-visible, .tv-small-button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 5px solid #145f9b; outline-offset: 5px; }
+.tv-button:disabled { opacity: .48; cursor: not-allowed; }
+.pairing-label { margin: 26px 0 5px; font-size: clamp(1.05rem, 1.7vw, 1.5rem); font-weight: 700; }
+.controller-address { margin: 0; color: #24668c; font-size: clamp(1.3rem, 2.5vw, 2.2rem); font-weight: 900; }
+.room-code { margin: 8px 0 14px; color: #124d72; font: 900 clamp(3.3rem, 8.5vw, 7rem)/1.1 ui-monospace, monospace; letter-spacing: .18em; }
+.connection-status { min-height: 1.5em; margin: 8px 0 20px; color: #31684a; font-size: clamp(1.1rem, 1.7vw, 1.5rem); font-weight: 800; }
+.mode-label { display: block; margin: 20px 0 8px; font-size: 1.3rem; font-weight: 800; }
+#learning-mode { width: min(100%, 520px); margin: 0 auto 24px; display: block; padding: 16px 18px; border: 2px solid #b9e1ef; border-radius: 16px; background: #fff; color: #17324d; font: 700 1.2rem system-ui, sans-serif; }
+.privacy-note { max-width: 760px; margin: 24px auto 10px; color: #587084; font-size: clamp(.95rem, 1.4vw, 1.2rem); line-height: 1.45; }
+.return-link { display: inline-block; margin: 18px 0 0; color: #24668c; font-size: 1rem; font-weight: 800; }
+.tv-controls { position: absolute; z-index: 2; top: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+.tv-small-button { min-height: 52px; padding: 11px 20px; font-size: clamp(1rem, 1.5vw, 1.3rem); }
+.tv-status { position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 48px); padding: 18px 34px; border: 3px solid #fff; border-radius: 24px; color: #fff; background: #102b43f5; box-shadow: 0 6px 0 #071d30, 0 8px 24px #071d3070; font-size: clamp(1.8rem, 4.4vw, 3.7rem); line-height: 1.1; font-weight: 900; text-align: center; text-shadow: 0 2px 0 #071d30; }
+.controller-shell { width: min(100%, 900px); min-height: 100dvh; margin: auto; padding: clamp(18px, 5vw, 52px); background: #ffffffd9; }
+.controller-header { text-align: center; }
+.controller-header > a { display: block; margin-bottom: 30px; color: #24668c; text-align: left; font-weight: 800; }
+.controller-header h1 { font-size: clamp(2.3rem, 8vw, 4rem); }
+.controller-header p:last-child { font-size: clamp(1.1rem, 4vw, 1.45rem); line-height: 1.4; }
+.join-form { display: grid; gap: 12px; margin: 30px auto 24px; max-width: 540px; }
+.join-form label { font-size: 1.15rem; font-weight: 800; }
+.join-form input { width: 100%; min-height: 68px; border: 3px solid #b9e1ef; border-radius: 18px; padding: 12px; color: #124d72; background: #fff; font: 900 clamp(1.7rem, 7vw, 2.6rem) ui-monospace, monospace; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+.join-form .tv-button { width: 100%; }
+.camera-panel { max-width: 620px; margin: 24px auto; text-align: center; }
+.video-frame { overflow: hidden; width: 100%; aspect-ratio: 4 / 3; border: 5px solid #fff; border-radius: 28px; background: #17324d; box-shadow: 0 14px 34px #17456730; }
+#camera-preview { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.controller-status { min-height: 1.5em; color: #31684a; font-size: 1.3rem; font-weight: 900; }
+.controller-error { max-width: 600px; margin: 20px auto; color: #923d36; font-size: 1.1rem; font-weight: 800; text-align: center; }
+@media (max-width: 700px) {
+  .tv-card { border-radius: 26px; }
+  .room-code { letter-spacing: .1em; }
+  .tv-controls { top: 10px; right: 10px; gap: 7px; }
+  .tv-small-button { min-height: 44px; padding: 8px 13px; }
+  .tv-status { bottom: 14px; max-width: calc(100% - 20px); padding: 14px 18px; }
+  .controller-shell { min-height: 100dvh; }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#83d7f4" />
+    <title>Bubble Catcher Camera</title>
+  </head>
+  <body class="camera-page">
+    <main class="controller-shell">
+      <header class="controller-header">
+        <a href="/" aria-label="Bubble Catcher home">← Home</a>
+        <p class="tv-eyebrow">CAMERA CONTROLLER</p>
+        <h1>Connect to your TV</h1>
+        <p>Enter the code shown on the TV, then allow camera access.</p>
+      </header>
+      <form id="join-form" class="join-form">
+        <label for="room-code-input">TV code</label>
+        <input id="room-code-input" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" maxlength="10" pattern="[A-HJ-NP-Z2-9]{10}" placeholder="ABCDEFGHIJ" required />
+        <button id="connect-camera-button" class="tv-button" type="submit">Connect camera</button>
+      </form>
+      <section id="camera-panel" class="camera-panel" hidden>
+        <div class="video-frame"><video id="camera-preview" autoplay playsinline muted></video></div>
+        <p id="controller-status" class="controller-status" aria-live="polite">Getting the camera ready…</p>
+        <p class="privacy-note">The camera stays on this device. Only hand positions are sent to the TV.</p>
+        <button id="disconnect-button" class="tv-small-button">Disconnect camera</button>
+      </section>
+      <p id="controller-error" class="controller-error" aria-live="polite" hidden></p>
+    </main>
+    <script type="module" src="../src/controller.ts"></script>
+  </body>
+</html>
