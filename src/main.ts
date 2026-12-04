@@ -51,7 +51,7 @@ async function start(): Promise<void> {
     errorPanel.hidden = true;
     pauseButton.hidden = false;
     status.textContent = 'Move your hands and catch the bubbles!';
-    status.textContent = `Catch the bubble with ${bubbles.targetLabel}!`;
+    audio.stopSpeaking();
     audio.say(`Hello, little explorer! Find ${bubbles.targetPrompt} and catch its bubble!`);
     running = true;
     paused = false;
@@ -90,6 +90,11 @@ function loop(now: number): void {
   const before = performance.now();
   const burstCount = bubbles.update(ctx, lastHands, now, dt);
   for (let i = 0; i < burstCount; i++) audio.pop();
+  const caught = bubbles.lastCorrectCatch;
+  if (caught) {
+    audio.say(successMessage(caught, modeSelect.value));
+    audio.say(`Now find ${bubbles.targetPrompt}.`);
+  }
   bubbles.draw(ctx, now);
   status.textContent = `Catch the bubble with ${bubbles.targetLabel}!`;
 
@@ -108,6 +113,18 @@ function loop(now: number): void {
     ctx.fill();
   }
   void before;
+}
+
+function successMessage(label: string, mode: string): string {
+  if (mode === 'letters') {
+    const sounds: Record<string, string> = { A: 'ah', B: 'buh', C: 'kuh', D: 'duh', E: 'eh', F: 'fff' };
+    return `Great catching the letter ${label}! ${label} says ${sounds[label] ?? label}.`;
+  }
+  if (mode === 'animals') {
+    const sounds: Record<string, string> = { Cat: 'meow', Dog: 'woof', Duck: 'quack', Bird: 'tweet' };
+    return sounds[label] ? `You found the ${label.toLowerCase()}! It says ${sounds[label]}!` : `You found the ${label.toLowerCase()}! Great job!`;
+  }
+  return `Great job! You found ${label}!`;
 }
 
 function stop(): void {
