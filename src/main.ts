@@ -139,7 +139,7 @@ function stop(): void {
   window.speechSynthesis?.cancel();
 }
 
-startButton.addEventListener('click', start);
+document.addEventListener('bubble-catcher-start', () => { void start(); });
 retryButton.addEventListener('click', start);
 pauseButton.addEventListener('click', () => {
   paused = !paused;
