@@ -25,6 +25,7 @@ html, body, #tv-app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 .tv-controls { position: absolute; z-index: 2; top: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
 .tv-small-button { min-height: 52px; padding: 11px 20px; font-size: clamp(1rem, 1.5vw, 1.3rem); }
 .tv-status { position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 48px); padding: 18px 34px; border: 3px solid #fff; border-radius: 24px; color: #fff; background: #102b43f5; box-shadow: 0 6px 0 #071d30, 0 8px 24px #071d3070; font-size: clamp(1.8rem, 4.4vw, 3.7rem); line-height: 1.1; font-weight: 900; text-align: center; text-shadow: 0 2px 0 #071d30; }
+.usage-indicator { position: absolute; z-index: 3; left: 18px; bottom: 18px; max-width: min(44vw, 420px); padding: 10px 14px; border: 2px solid #ffffffd9; border-radius: 14px; color: #17324d; background: #fffffff0; box-shadow: 0 4px 18px #17456724; font-size: clamp(.78rem, 1.1vw, 1rem); font-weight: 800; }
 .tv-screen.camera-ready { padding: 16px; }
 .tv-screen.camera-ready .tv-card { width: min(92vw, 980px); max-height: calc(100dvh - 32px); overflow: hidden; padding: clamp(18px, 2.5vw, 36px); }
 .tv-screen.camera-ready .tv-intro,
@@ -59,5 +60,6 @@ html, body, #tv-app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
   .tv-controls { top: 10px; right: 10px; gap: 7px; }
   .tv-small-button { min-height: 44px; padding: 8px 13px; }
   .tv-status { bottom: 14px; max-width: calc(100% - 20px); padding: 14px 18px; }
+  .usage-indicator { left: 10px; bottom: 10px; max-width: 40vw; padding: 7px 9px; }
   .controller-shell { min-height: 100dvh; }
 }

@@ -4,6 +4,7 @@ export type RemoteMessage =
   | { type: 'ready' }
   | { type: 'peer'; connected: boolean }
   | { type: 'hands'; hands: RemoteHand[] }
+  | { type: 'usage'; remainingPercent: number }
   | { type: 'error'; message: string };
 
 export function createRoomCode(): string {

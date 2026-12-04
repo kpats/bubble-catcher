@@ -10,15 +10,23 @@ interface ClientSession {
   role: Role;
   id: string;
   abort: AbortController;
+  lastUsageCheck: number;
 }
 
 const redisUrl = process.env.UPSTASH_REDIS_REST_KV_REST_API_URL?.replace(/\/$/, '');
 const redisToken = process.env.UPSTASH_REDIS_REST_KV_REST_API_TOKEN;
 const roomTtlSeconds = 30 * 60;
 const presenceTtlSeconds = 60;
+const freeMonthlyCommandLimit = 500_000;
+const usageBatchSize = 50;
 const server = createServer();
 const socketServer = new WebSocketServer({ server, path: '/api/ws', maxPayload: 1024 });
 const sessions = new Map<WebSocket, ClientSession>();
+let commandsSinceUsageWrite = 0;
+
+function usageKey(): string {
+  return `bubble-usage:${new Date().toISOString().slice(0, 7)}`;
+}
 
 function send(socket: WebSocket, value: unknown): void {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(value));
@@ -46,18 +54,33 @@ function validHands(value: unknown): value is RemoteHand[] {
 
 async function redisCommand<T = unknown>(command: Array<string | number>): Promise<T> {
   if (!redisUrl || !redisToken) throw new Error('TV connection service is not configured yet.');
-  const response = await fetch(redisUrl, {
+  commandsSinceUsageWrite += 1;
+  const shouldWriteUsage = commandsSinceUsageWrite >= usageBatchSize;
+  if (shouldWriteUsage) commandsSinceUsageWrite = 0;
+  const commands = shouldWriteUsage
+    ? [['INCRBY', usageKey(), usageBatchSize + 1], command]
+    : [command];
+  const response = await fetch(`${redisUrl}/pipeline`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${redisToken}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(command),
+    body: JSON.stringify(commands),
   });
   if (!response.ok) throw new Error(`TV connection service returned ${response.status}.`);
-  const result = await response.json() as { result?: T; error?: string };
-  if (result.error) throw new Error(result.error);
-  return result.result as T;
+  const results = await response.json() as Array<{ result?: unknown; error?: string }>;
+  const failed = results.find(result => result.error);
+  if (failed?.error) throw new Error(failed.error);
+  const result = results[results.length - 1];
+  return result?.result as T;
+}
+
+async function sendUsage(socket: WebSocket): Promise<void> {
+  const used = Number(await redisCommand<string | null>(['GET', usageKey()]) ?? 0);
+  if (!Number.isFinite(used)) return;
+  const remainingPercent = Math.max(0, Math.floor(100 * (1 - used / freeMonthlyCommandLimit)));
+  send(socket, { type: 'usage', remainingPercent });
 }
 
 async function publish(code: string, payload: unknown): Promise<void> {
@@ -147,7 +170,13 @@ socketServer.on('connection', (socket, request) => {
           }
         }
         const typedRole = role as Role;
-        session = { code, role: typedRole, id: randomUUID(), abort: new AbortController() };
+        session = {
+          code,
+          role: typedRole,
+          id: randomUUID(),
+          abort: new AbortController(),
+          lastUsageCheck: Date.now(),
+        };
         sessions.set(socket, session);
         await redisCommand(['SET', `${roomKey}:${typedRole}`, session.id, 'EX', presenceTtlSeconds]);
         await subscribe(code, socket, session);
@@ -157,6 +186,9 @@ socketServer.on('connection', (socket, request) => {
         await publish(code, { type: 'peer', sender: typedRole, role: typedRole, connected: true });
         send(socket, { type: 'ready' });
         send(socket, { type: 'peer', connected: typedRole === 'tv' ? Boolean(cameraPresent) : Boolean(tvPresent) });
+        if (typedRole === 'tv') {
+          void sendUsage(socket).catch(error => console.warn('Could not read Redis usage estimate:', error));
+        }
       } catch (error) {
         send(socket, {
           type: 'error',
@@ -203,6 +235,10 @@ setInterval(() => {
   for (const [socket, session] of sessions) {
     if (socket.readyState !== WebSocket.OPEN) continue;
     socket.ping();
+    if (session.role === 'tv' && Date.now() - session.lastUsageCheck >= 60_000) {
+      session.lastUsageCheck = Date.now();
+      void sendUsage(socket).catch(error => console.warn('Could not refresh Redis usage estimate:', error));
+    }
     void Promise.all([
       redisCommand(['EXPIRE', `bubble-room:${session.code}`, roomTtlSeconds]),
       redisCommand(['EXPIRE', `bubble-room:${session.code}:${session.role}`, presenceTtlSeconds]),

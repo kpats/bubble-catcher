@@ -13,6 +13,7 @@ const roomCodeLabel = document.querySelector<HTMLElement>('#room-code')!;
 const connectionStatus = document.querySelector<HTMLElement>('#connection-status')!;
 const startButton = document.querySelector<HTMLButtonElement>('#start-game-button')!;
 const status = document.querySelector<HTMLElement>('#status')!;
+const usageIndicator = document.querySelector<HTMLElement>('#usage-indicator')!;
 const controls = document.querySelector<HTMLElement>('.tv-controls')!;
 const changeModeButton = document.querySelector<HTMLButtonElement>('#change-mode-button')!;
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause-button')!;
@@ -70,6 +71,9 @@ function receive(message: RemoteMessage): void {
       confidence: 1,
       timestamp: performance.now(),
     }));
+  } else if (message.type === 'usage') {
+    usageIndicator.textContent = `Approx. free Redis left: ${message.remainingPercent}%`;
+    usageIndicator.hidden = false;
   }
 }
 
