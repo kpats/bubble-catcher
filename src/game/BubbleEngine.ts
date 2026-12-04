@@ -6,16 +6,19 @@ export class BubbleEngine {
   private lastSpawn = 0;
   private mode: LearningMode = 'letters';
   private target = 0;
+  private caughtLabel: string | null = null;
 
   setMode(mode: LearningMode): void { this.mode = mode; this.target = 0; this.bubbles = []; }
   get targetLabel(): string { return lessons[this.mode][this.target % lessons[this.mode].length].label; }
   get targetPrompt(): string { return lessons[this.mode][this.target % lessons[this.mode].length].prompt; }
+  get lastCorrectCatch(): string | null { return this.caughtLabel; }
 
   update(ctx: CanvasRenderingContext2D, hands: HandPoint[], now: number, dt: number): number {
     // Work in CSS pixels; the canvas backing store may be scaled for devicePixelRatio.
     const width = ctx.canvas.clientWidth;
     const height = ctx.canvas.clientHeight;
     let newlyBurst = 0;
+    this.caughtLabel = null;
 
     if (this.bubbles.length < 7 && now - this.lastSpawn > 650) {
       this.spawn(width, height);
@@ -50,7 +53,10 @@ export class BubbleEngine {
         }
         if (now - (bubble.followStartedAt ?? now) > bubble.followDuration) {
           bubble.state = 'bursting';
-          if (bubble.label === this.targetLabel) this.target++;
+          if (bubble.label === this.targetLabel) {
+            this.caughtLabel = bubble.label;
+            this.target++;
+          }
           newlyBurst++;
         }
       } else {
