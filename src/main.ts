@@ -165,7 +165,15 @@ soundButton.addEventListener('click', () => {
   audio.setEnabled(enabled);
 });
 repeatPromptButton.addEventListener('click', () => {
-  audio.say(`Find ${bubbles.targetPrompt} and catch its bubble!`);
+  const prompt = `Find ${bubbles.targetPrompt} and catch its bubble!`;
+  if (!audio.isEnabled) {
+    status.textContent = 'Sound is off. Turn sound on to hear the prompt.';
+    return;
+  }
+  const started = audio.say(prompt, true);
+  status.textContent = started
+    ? `Listen: Find ${bubbles.targetPrompt}!`
+    : `Voice is not available here. ${`Find ${bubbles.targetPrompt}!`}`;
 });
 modeSelect.addEventListener('change', () => {
   bubbles.setMode(modeSelect.value as import('./game/BubbleEngine').LearningMode);
