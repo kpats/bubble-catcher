@@ -28,7 +28,7 @@ export class AudioManager {
 
   get isEnabled(): boolean { return this.enabled; }
 
-  say(text: string, interrupt = false, onSpeechError?: () => void, onSpeechStart?: () => void): boolean {
+  say(text: string, interrupt = false, onSpeechError?: (reason: string) => void, onSpeechStart?: () => void): boolean {
     if (!this.enabled || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return false;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
@@ -41,7 +41,7 @@ export class AudioManager {
       utterance.voice = preferredVoice;
       utterance.lang = preferredVoice.lang;
     }
-    utterance.onerror = () => onSpeechError?.();
+    utterance.onerror = event => onSpeechError?.(event.error);
     utterance.onstart = () => onSpeechStart?.();
     // Avoid cancel()+speak() back-to-back. Safari and embedded webviews may
     // discard the new utterance while the old speech queue is being cleared.
