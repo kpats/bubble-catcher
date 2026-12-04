@@ -53,8 +53,12 @@ async function start(): Promise<void> {
   status.textContent = 'Getting the camera ready…';
   // Speak directly in the click gesture; some browsers block speech begun only
   // after camera and model setup have awaited network/device work.
-  audio.stopSpeaking();
-  audio.say(`Hello, little explorer! Find ${bubbles.targetPrompt} and catch its bubble!`);
+  const promptStarted = audio.say(
+    `Hello, little explorer! Find ${bubbles.targetPrompt} and catch its bubble!`,
+    false,
+    () => { status.textContent = 'Voice could not play. Check device volume or try Chrome or Safari.'; },
+  );
+  if (!promptStarted) status.textContent = 'Voice is not available in this browser. You can still play using the on-screen prompt.';
   let cameraReady = false;
   try {
     await audio.unlock();
@@ -170,7 +174,11 @@ repeatPromptButton.addEventListener('click', () => {
     status.textContent = 'Sound is off. Turn sound on to hear the prompt.';
     return;
   }
-  const started = audio.say(prompt, true);
+  const started = audio.say(prompt, false, () => {
+    status.textContent = 'Voice could not play. Check device volume or try Chrome or Safari.';
+  }, () => {
+    status.textContent = `Speaking: Find ${bubbles.targetPrompt}!`;
+  });
   status.textContent = started
     ? `Listen: Find ${bubbles.targetPrompt}!`
     : `Voice is not available here. ${`Find ${bubbles.targetPrompt}!`}`;
