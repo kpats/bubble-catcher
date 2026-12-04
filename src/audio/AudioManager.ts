@@ -2,7 +2,10 @@ export class AudioManager {
   private enabled = true;
   private context: AudioContext | null = null;
 
-  setEnabled(enabled: boolean): void { this.enabled = enabled; }
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    if (!enabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
 
   async unlock(): Promise<void> {
     this.context ??= new AudioContext();
@@ -25,7 +28,6 @@ export class AudioManager {
 
   say(text: string): void {
     if (!this.enabled || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-IN';
     utterance.rate = .88;
@@ -35,5 +37,9 @@ export class AudioManager {
     );
     if (femaleVoice) utterance.voice = femaleVoice;
     speechSynthesis.speak(utterance);
+  }
+
+  stopSpeaking(): void {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 }
