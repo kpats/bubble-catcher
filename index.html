@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#91d9f5" />
+    <title>Bubble Catcher — Play, Pop & Learn</title>
+  </head>
+  <body>
+    <main id="app">
+      <video id="camera" autoplay playsinline muted></video>
+      <canvas id="game-canvas"></canvas>
+      <section id="welcome" class="overlay">
+        <div class="welcome-card">
+          <p class="eyebrow">PLAY • POP • LEARN</p>
+          <h1>Bubble Catcher</h1>
+          <p>Move your hands to catch magical bubbles!</p>
+          <label class="mode-label" for="learning-mode">Choose what to learn</label>
+          <select id="learning-mode" aria-label="Choose a learning mode">
+            <option value="letters">Letters</option><option value="numbers">Numbers</option>
+            <option value="colours">Colours</option><option value="shapes">Shapes</option>
+            <option value="animals">Animals</option><option value="everyday">Everyday objects</option>
+          </select>
+          <button id="start-button">Let's play!</button>
+          <small>Camera access is used locally. Nothing is recorded.</small>
+        </div>
+      </section>
+      <section id="status" class="status" aria-live="polite">Ready when you are!</section>
+      <div class="top-controls">
+        <button id="pause-button" class="small-button" hidden>Pause</button>
+        <button id="sound-button" class="small-button" aria-pressed="true">Sound on</button>
+      </div>
+      <section id="error" class="overlay" hidden>
+        <div class="welcome-card">
+          <h2>Could not start the game</h2>
+          <p id="error-message">Please allow camera access and try again.</p>
+          <button id="retry-button">Try again</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
