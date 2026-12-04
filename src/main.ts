@@ -64,7 +64,7 @@ async function start(): Promise<void> {
   // Speak directly in the click gesture; some browsers block speech begun only
   // after camera and model setup have awaited network/device work.
   const promptStarted = audio.say(
-    `Hello, little explorer! Find ${bubbles.targetPrompt} and catch its bubble!`,
+    `Find ${bubbles.targetLabel}`,
     false,
     showSpeechError,
   );
@@ -83,7 +83,7 @@ async function start(): Promise<void> {
     errorPanel.hidden = true;
     pauseButton.hidden = false;
     repeatPromptButton.hidden = false;
-    if (!speechErrorMessage) status.textContent = `Find ${bubbles.targetPrompt}!`;
+    if (!speechErrorMessage) status.textContent = `Find ${bubbles.targetLabel}`;
     running = true;
     paused = false;
     requestAnimationFrame(loop);
@@ -125,9 +125,9 @@ function loop(now: number): void {
   for (let i = 0; i < burstCount; i++) audio.pop();
   const caught = bubbles.lastCorrectCatch;
   if (caught) {
-    audio.say(successMessage(caught, modeSelect.value));
-    audio.say(`Now find ${bubbles.targetPrompt}.`);
-    status.textContent = `Find ${bubbles.targetPrompt}!`;
+    audio.say(successMessage(caught, modeSelect.value), false, showSpeechError);
+    audio.say(`Find ${bubbles.targetLabel}`, false, showSpeechError);
+    status.textContent = `Find ${bubbles.targetLabel}`;
   }
   bubbles.draw(ctx, now);
 
@@ -172,7 +172,7 @@ retryButton.addEventListener('click', start);
 pauseButton.addEventListener('click', () => {
   paused = !paused;
   pauseButton.textContent = paused ? 'Resume' : 'Pause';
-  status.textContent = paused ? 'Taking a little break!' : `Find ${bubbles.targetPrompt}!`;
+  status.textContent = paused ? 'Taking a little break!' : `Find ${bubbles.targetLabel}`;
   if (!paused) previousFrame = 0;
 });
 soundButton.addEventListener('click', () => {
@@ -182,17 +182,17 @@ soundButton.addEventListener('click', () => {
   audio.setEnabled(enabled);
 });
 repeatPromptButton.addEventListener('click', () => {
-  const prompt = `Find ${bubbles.targetPrompt} and catch its bubble!`;
+  const prompt = `Find ${bubbles.targetLabel}`;
   if (!audio.isEnabled) {
     status.textContent = 'Sound is off. Turn sound on to hear the prompt.';
     return;
   }
   const started = audio.say(prompt, false, showSpeechError, () => {
-    status.textContent = `Speaking: Find ${bubbles.targetPrompt}!`;
+    status.textContent = `Speaking: Find ${bubbles.targetLabel}`;
   });
   status.textContent = started
-    ? `Listen: Find ${bubbles.targetPrompt}!`
-    : `Voice is not available here. ${`Find ${bubbles.targetPrompt}!`}`;
+    ? `Listen: Find ${bubbles.targetLabel}`
+    : `Voice is not available here. Find ${bubbles.targetLabel}`;
   if (!started) speechErrorMessage = status.textContent;
 });
 modeSelect.addEventListener('change', () => {
