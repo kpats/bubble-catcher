@@ -21,7 +21,7 @@
             <option value="colours">Colours</option><option value="shapes">Shapes</option>
             <option value="animals">Animals</option><option value="everyday">Everyday objects</option>
           </select>
-          <button id="start-button">Let's play!</button>
+          <button id="start-button" onclick="document.querySelector('#status').textContent='Getting the camera ready…';document.dispatchEvent(new Event('bubble-catcher-start'))">Let's play!</button>
           <small>Camera access is used locally. Nothing is recorded.</small>
         </div>
       </section>
@@ -38,6 +38,16 @@
         </div>
       </section>
     </main>
+    <script>
+      window.addEventListener('error', (event) => {
+        const status = document.querySelector('#status');
+        if (status && !document.querySelector('#welcome').hidden) status.textContent = `Game setup failed: ${event.message || 'please refresh and try again.'}`;
+      });
+      window.addEventListener('unhandledrejection', (event) => {
+        const status = document.querySelector('#status');
+        if (status && !document.querySelector('#welcome').hidden) status.textContent = `Game setup failed: ${event.reason?.message || 'please refresh and try again.'}`;
+      });
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
