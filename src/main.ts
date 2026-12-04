@@ -119,9 +119,9 @@ function loop(now: number): void {
   for (let i = 0; i < burstCount; i++) audio.pop();
   const caught = bubbles.lastCorrectCatch;
   if (caught) {
-    const clips = modeSelect.value === 'letters' ? [`letter-${audioName(caught)}`] : ['great-job'];
-    clips.push(`find-${audioName(bubbles.targetLabel)}`);
-    audio.playClips(clips, showAudioError);
+    // Keep the spoken guidance in one consistent voice: the older success
+    // clips came from a different voice set than the bundled Find prompts.
+    audio.playClips([`find-${audioName(bubbles.targetLabel)}`], showAudioError);
     status.textContent = `Find ${bubbles.targetLabel}`;
   }
   bubbles.draw(ctx, now);
