@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+:root { font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; color: #17324d; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#app { position: relative; background: #8bd7f3; }
+#camera, #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#camera { object-fit: cover; transform: scaleX(-1); }
+#game-canvas { pointer-events: none; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg, #8bd7f377, #f8d9f277); }
+.overlay[hidden] { display: none; }
+.welcome-card { width: min(92vw, 510px); padding: 34px; text-align: center; border: 1px solid #ffffffb8; border-radius: 30px; background: #ffffffed; box-shadow: 0 18px 60px #17456730; }
+.eyebrow { letter-spacing: .18em; font-size: .75rem; font-weight: 800; color: #4b9bbd; }
+h1 { margin: 8px 0; font-size: clamp(2.4rem, 7vw, 4.5rem); color: #24668c; }
+.welcome-card p { line-height: 1.5; }
+button { border: 0; border-radius: 999px; padding: 15px 30px; background: #ff9d5c; color: #452c20; font-size: 1.1rem; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #df7940; }
+button:active { transform: translateY(3px); box-shadow: 0 2px 0 #df7940; }
+.welcome-card small { display: block; margin-top: 20px; color: #587084; }
+.mode-label { display:block; margin:20px 0 8px; font-weight:800; }
+#learning-mode { width:min(100%,320px); margin:0 auto 22px; display:block; padding:13px 16px; border:2px solid #b9e1ef; border-radius:16px; background:#fff; color:#17324d; font:700 1rem inherit; }
+.status { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; color: white; background: #17324dbb; font-weight: 700; text-align: center; }
+.top-controls { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
+.small-button { padding: 10px 16px; font-size: .9rem; }
+@media (max-width: 700px) { .welcome-card { padding: 26px 20px; } .status { width: calc(100% - 32px); bottom: 12px; } }
