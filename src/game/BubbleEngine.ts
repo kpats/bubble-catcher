@@ -21,10 +21,6 @@ export class BubbleEngine {
     this.caughtLabel = null;
     this.ensureTargetBubble(width, height);
 
-    if (this.bubbles.length < 7 && now - this.lastSpawn > 650) {
-      this.spawn(width, height);
-      this.lastSpawn = now;
-    }
 
     for (const bubble of this.bubbles) {
       if (bubble.state === 'floating') {
@@ -99,17 +95,17 @@ export class BubbleEngine {
     }
   }
 
-  private spawn(width: number, height: number, label = this.nextLabel()): void {
-    const radius = 28 + Math.random() * 38;
+  private spawn(width: number, height: number, label: string): void {
+    const radius = 76;
     this.bubbles.push({
       id: this.nextId++,
       x: radius + Math.random() * Math.max(1, width - radius * 2),
       y: radius + Math.random() * Math.max(1, height - radius * 2),
       radius,
-      vx: (Math.random() - .5) * 42,
-      vy: (Math.random() - .5) * 35,
+      vx: (Math.random() - .5) * 20,
+      vy: (Math.random() - .5) * 16,
       state: 'floating',
-      followDuration: 750 + Math.random() * 450,
+      followDuration: 650,
       opacity: 1,
       scale: 1,
       hue: Math.floor(Math.random() * 360),
@@ -120,7 +116,7 @@ export class BubbleEngine {
   private ensureTargetBubble(width: number, height: number): void {
     const target = this.targetLabel;
     if (this.bubbles.some(bubble => bubble.label === target && bubble.state !== 'bursting')) return;
-    if (this.bubbles.length >= 7) {
+    if (this.bubbles.length >= 1) {
       const replaceIndex = this.bubbles.findIndex(bubble => bubble.state === 'floating');
       if (replaceIndex < 0) return;
       this.bubbles.splice(replaceIndex, 1);
@@ -128,11 +124,6 @@ export class BubbleEngine {
     this.spawn(width, height, target);
   }
 
-  private nextLabel(): string {
-    const lesson = lessons[this.mode];
-    const target = lesson[this.target % lesson.length].label;
-    return Math.random() < .42 ? target : lesson[Math.floor(Math.random() * lesson.length)].label;
-  }
 }
 
 export type LearningMode = 'letters' | 'numbers' | 'colours' | 'shapes' | 'animals' | 'everyday';
