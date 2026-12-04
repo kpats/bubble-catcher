@@ -50,6 +50,7 @@ function receive(message: RemoteMessage): void {
     pairingPanel.hidden = true;
   } else if (message.type === 'peer') {
     controllerConnected = message.connected;
+    setup.classList.toggle('camera-ready', controllerConnected);
     startButton.disabled = !controllerConnected;
     connectionStatus.textContent = controllerConnected
       ? 'Camera connected! You are ready to play.'
