@@ -26,8 +26,10 @@ export class AudioManager {
     oscillator.stop(this.context.currentTime + .15);
   }
 
-  say(text: string): void {
-    if (!this.enabled || !('speechSynthesis' in window)) return;
+  get isEnabled(): boolean { return this.enabled; }
+
+  say(text: string, interrupt = false): boolean {
+    if (!this.enabled || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return false;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-IN';
     utterance.rate = .88;
@@ -36,7 +38,14 @@ export class AudioManager {
       /female|samantha|zira|heera|google.*english/i.test(v.name),
     );
     if (femaleVoice) utterance.voice = femaleVoice;
-    speechSynthesis.speak(utterance);
+    if (interrupt) window.speechSynthesis.cancel();
+    try {
+      window.speechSynthesis.speak(utterance);
+      return true;
+    } catch (error) {
+      console.warn('Speech could not be started.', error);
+      return false;
+    }
   }
 
   stopSpeaking(): void {
