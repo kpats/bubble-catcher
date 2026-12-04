@@ -15,6 +15,7 @@ const startButton = document.querySelector<HTMLButtonElement>('#start-button')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry-button')!;
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause-button')!;
 const soundButton = document.querySelector<HTMLButtonElement>('#sound-button')!;
+const repeatPromptButton = document.querySelector<HTMLButtonElement>('#repeat-prompt-button')!;
 const modeSelect = document.querySelector<HTMLSelectElement>('#learning-mode')!;
 
 const camera = new CameraManager(video);
@@ -50,6 +51,10 @@ async function start(): Promise<void> {
   startButton.textContent = 'Starting camera…';
   retryButton.disabled = true;
   status.textContent = 'Getting the camera ready…';
+  // Speak directly in the click gesture; some browsers block speech begun only
+  // after camera and model setup have awaited network/device work.
+  audio.stopSpeaking();
+  audio.say(`Hello, little explorer! Find ${bubbles.targetPrompt} and catch its bubble!`);
   let cameraReady = false;
   try {
     await audio.unlock();
@@ -60,9 +65,8 @@ async function start(): Promise<void> {
     welcome.hidden = true;
     errorPanel.hidden = true;
     pauseButton.hidden = false;
+    repeatPromptButton.hidden = false;
     status.textContent = 'Move your hands and catch the bubbles!';
-    audio.stopSpeaking();
-    audio.say(`Hello, little explorer! Find ${bubbles.targetPrompt} and catch its bubble!`);
     running = true;
     paused = false;
     requestAnimationFrame(loop);
@@ -159,6 +163,9 @@ soundButton.addEventListener('click', () => {
   soundButton.setAttribute('aria-pressed', String(enabled));
   soundButton.textContent = enabled ? 'Sound on' : 'Sound off';
   audio.setEnabled(enabled);
+});
+repeatPromptButton.addEventListener('click', () => {
+  audio.say(`Find ${bubbles.targetPrompt} and catch its bubble!`);
 });
 modeSelect.addEventListener('change', () => {
   bubbles.setMode(modeSelect.value as import('./game/BubbleEngine').LearningMode);
