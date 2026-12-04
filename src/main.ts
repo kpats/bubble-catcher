@@ -34,15 +34,13 @@ let running = false;
 let paused = false;
 let previousFrame = 0;
 let lastHands: ReturnType<HandTracker['detect']> = [];
-let speechErrorMessage = '';
 
-function showSpeechError(reason: string): void {
-  speechErrorMessage = reason === 'not-allowed'
-    ? 'This browser blocked speech. Speech does not need a permission prompt; try Chrome or Safari and check device volume.'
-    : reason === 'voice-unavailable'
-      ? 'No English speech voice is available on this device. Try Chrome or Safari.'
-      : `Speech could not play (${reason}). Check device volume or try Chrome or Safari.`;
-  status.textContent = speechErrorMessage;
+function showAudioError(): void {
+  status.textContent = 'Prompt audio could not play. Check device volume and try again.';
+}
+
+function audioName(label: string): string {
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 
 function resize(): void {
@@ -63,15 +61,8 @@ async function start(): Promise<void> {
   status.textContent = 'Getting the camera ready…';
   // Speak directly in the click gesture; some browsers block speech begun only
   // after camera and model setup have awaited network/device work.
-  const promptStarted = audio.say(
-    `Find ${bubbles.targetLabel}`,
-    false,
-    showSpeechError,
-  );
-  if (!promptStarted) {
-    speechErrorMessage = 'Voice is not available in this browser. You can still play using the on-screen prompt.';
-    status.textContent = speechErrorMessage;
-  }
+  const promptStarted = audio.playClips([`find-${audioName(bubbles.targetLabel)}`], showAudioError);
+  if (!promptStarted) status.textContent = 'Sound is off. Turn sound on to hear the prompt.';
   let cameraReady = false;
   try {
     await audio.unlock();
@@ -83,7 +74,7 @@ async function start(): Promise<void> {
     errorPanel.hidden = true;
     pauseButton.hidden = false;
     repeatPromptButton.hidden = false;
-    if (!speechErrorMessage) status.textContent = `Find ${bubbles.targetLabel}`;
+    status.textContent = `Find ${bubbles.targetLabel}`;
     running = true;
     paused = false;
     requestAnimationFrame(loop);
@@ -125,8 +116,9 @@ function loop(now: number): void {
   for (let i = 0; i < burstCount; i++) audio.pop();
   const caught = bubbles.lastCorrectCatch;
   if (caught) {
-    audio.say(successMessage(caught, modeSelect.value), false, showSpeechError);
-    audio.say(`Find ${bubbles.targetLabel}`, false, showSpeechError);
+    const clips = modeSelect.value === 'letters' ? [`letter-${audioName(caught)}`] : ['great-job'];
+    clips.push(`find-${audioName(bubbles.targetLabel)}`);
+    audio.playClips(clips, showAudioError);
     status.textContent = `Find ${bubbles.targetLabel}`;
   }
   bubbles.draw(ctx, now);
@@ -187,13 +179,10 @@ repeatPromptButton.addEventListener('click', () => {
     status.textContent = 'Sound is off. Turn sound on to hear the prompt.';
     return;
   }
-  const started = audio.say(prompt, false, showSpeechError, () => {
-    status.textContent = `Speaking: Find ${bubbles.targetLabel}`;
-  });
+  const started = audio.playClips([`find-${audioName(bubbles.targetLabel)}`], showAudioError);
   status.textContent = started
-    ? `Listen: Find ${bubbles.targetLabel}`
-    : `Voice is not available here. Find ${bubbles.targetLabel}`;
-  if (!started) speechErrorMessage = status.textContent;
+    ? `Find ${bubbles.targetLabel}`
+    : 'Sound is off. Turn sound on to hear the prompt.';
 });
 modeSelect.addEventListener('change', () => {
   bubbles.setMode(modeSelect.value as import('./game/BubbleEngine').LearningMode);

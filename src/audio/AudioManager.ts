@@ -1,15 +1,42 @@
 export class AudioManager {
   private enabled = true;
   private context: AudioContext | null = null;
+  private currentClip: HTMLAudioElement | null = null;
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+    if (!enabled) {
+      this.currentClip?.pause();
+      this.currentClip = null;
+    }
     if (!enabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
+  get isEnabled(): boolean { return this.enabled; }
+
   async unlock(): Promise<void> {
-    this.context ??= new AudioContext();
-    if (this.context.state === 'suspended') await this.context.resume();
+    try {
+      this.context ??= new AudioContext();
+      if (this.context.state === 'suspended') await this.context.resume();
+    } catch (error) {
+      console.warn('Pop sound is unavailable; continuing without it.', error);
+    }
+  }
+
+  playClips(names: string[], onError?: () => void): boolean {
+    if (!this.enabled || names.length === 0) return false;
+    let index = 0;
+    const playNext = (): void => {
+      if (!this.enabled || index >= names.length) return;
+      const clip = new Audio(`/audio/${names[index++]}.mp3`);
+      this.currentClip = clip;
+      clip.addEventListener('ended', playNext, { once: true });
+      clip.addEventListener('error', () => onError?.(), { once: true });
+      void clip.play().catch(() => onError?.());
+    };
+    this.currentClip?.pause();
+    playNext();
+    return true;
   }
 
   pop(): void {
@@ -24,35 +51,6 @@ export class AudioManager {
     oscillator.connect(gain).connect(this.context.destination);
     oscillator.start();
     oscillator.stop(this.context.currentTime + .15);
-  }
-
-  get isEnabled(): boolean { return this.enabled; }
-
-  say(text: string, interrupt = false, onSpeechError?: (reason: string) => void, onSpeechStart?: () => void): boolean {
-    if (!this.enabled || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return false;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = .88;
-    utterance.pitch = 1.12;
-    const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find(v => /female|samantha|zira|heera|google.*english/i.test(v.name))
-      ?? voices.find(v => v.lang.toLowerCase().startsWith('en'));
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
-      utterance.lang = preferredVoice.lang;
-    }
-    utterance.onerror = event => onSpeechError?.(event.error);
-    utterance.onstart = () => onSpeechStart?.();
-    // Avoid cancel()+speak() back-to-back. Safari and embedded webviews may
-    // discard the new utterance while the old speech queue is being cleared.
-    if (interrupt && window.speechSynthesis.speaking) return false;
-    try {
-      window.speechSynthesis.speak(utterance);
-      return true;
-    } catch (error) {
-      console.warn('Speech could not be started.', error);
-      return false;
-    }
   }
 
 }
