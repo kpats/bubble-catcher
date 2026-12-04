@@ -22,6 +22,13 @@ const tracker = new HandTracker();
 const bubbles = new BubbleEngine();
 const audio = new AudioManager();
 
+window.addEventListener('error', (event) => {
+  if (!welcome.hidden) status.textContent = `Game setup failed: ${event.message || 'please refresh and try again.'}`;
+});
+window.addEventListener('unhandledrejection', (event) => {
+  if (!welcome.hidden) status.textContent = `Game setup failed: ${event.reason?.message || 'please refresh and try again.'}`;
+});
+
 let running = false;
 let paused = false;
 let previousFrame = 0;
