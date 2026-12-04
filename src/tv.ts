@@ -14,6 +14,7 @@ const connectionStatus = document.querySelector<HTMLElement>('#connection-status
 const startButton = document.querySelector<HTMLButtonElement>('#start-game-button')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 const controls = document.querySelector<HTMLElement>('.tv-controls')!;
+const changeModeButton = document.querySelector<HTMLButtonElement>('#change-mode-button')!;
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause-button')!;
 const repeatButton = document.querySelector<HTMLButtonElement>('#repeat-prompt-button')!;
 const soundButton = document.querySelector<HTMLButtonElement>('#sound-button')!;
@@ -94,6 +95,18 @@ startButton.addEventListener('click', async () => {
   running = true;
   paused = false;
   requestAnimationFrame(loop);
+});
+
+changeModeButton.addEventListener('click', () => {
+  running = false;
+  paused = false;
+  previousFrame = 0;
+  lastHands = [];
+  canvas.hidden = true;
+  controls.hidden = true;
+  status.hidden = true;
+  setup.hidden = false;
+  modeSelect.focus();
 });
 
 function loop(now: number): void {
