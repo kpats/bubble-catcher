@@ -1,0 +1,141 @@
+import './style.css';
+import { CameraManager } from './camera/CameraManager';
+import { HandTracker } from './tracking/HandTracker';
+import { BubbleEngine } from './game/BubbleEngine';
+import { AudioManager } from './audio/AudioManager';
+
+const video = document.querySelector<HTMLVideoElement>('#camera')!;
+const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
+const ctx = canvas.getContext('2d')!;
+const welcome = document.querySelector<HTMLElement>('#welcome')!;
+const errorPanel = document.querySelector<HTMLElement>('#error')!;
+const errorMessage = document.querySelector<HTMLElement>('#error-message')!;
+const status = document.querySelector<HTMLElement>('#status')!;
+const startButton = document.querySelector<HTMLButtonElement>('#start-button')!;
+const retryButton = document.querySelector<HTMLButtonElement>('#retry-button')!;
+const pauseButton = document.querySelector<HTMLButtonElement>('#pause-button')!;
+const soundButton = document.querySelector<HTMLButtonElement>('#sound-button')!;
+const modeSelect = document.querySelector<HTMLSelectElement>('#learning-mode')!;
+
+const camera = new CameraManager(video);
+const tracker = new HandTracker();
+const bubbles = new BubbleEngine();
+const audio = new AudioManager();
+
+let running = false;
+let paused = false;
+let previousFrame = 0;
+let lastHands: ReturnType<HandTracker['detect']> = [];
+
+function resize(): void {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = `${window.innerWidth}px`;
+  canvas.style.height = `${window.innerHeight}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+async function start(): Promise<void> {
+  startButton.disabled = true;
+  retryButton.disabled = true;
+  let cameraReady = false;
+  try {
+    await audio.unlock();
+    await camera.start();
+    cameraReady = true;
+    await tracker.initialize();
+    welcome.hidden = true;
+    errorPanel.hidden = true;
+    pauseButton.hidden = false;
+    status.textContent = 'Move your hands and catch the bubbles!';
+    status.textContent = `Catch the bubble with ${bubbles.targetLabel}!`;
+    audio.say(`Hello, little explorer! Find ${bubbles.targetPrompt} and catch its bubble!`);
+    running = true;
+    paused = false;
+    requestAnimationFrame(loop);
+  } catch (error) {
+    tracker.close();
+    // If the camera is already working, keep its stream alive. A tracking/model
+    // initialization error must not be reported as a camera-access failure.
+    if (!cameraReady) camera.stop();
+    const detail = error instanceof Error ? error.message : 'Unknown startup error.';
+    errorMessage.textContent = cameraReady
+      ? `The camera is working, but hand tracking could not start. Check your internet connection and retry. Details: ${detail}`
+      : detail;
+    welcome.hidden = true;
+    errorPanel.hidden = false;
+  } finally {
+    startButton.disabled = false;
+    retryButton.disabled = false;
+  }
+}
+
+function loop(now: number): void {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  if (paused) return;
+
+  const dt = Math.min((now - (previousFrame || now)) / 1000, .05);
+  previousFrame = now;
+
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+  const detected = tracker.detect(video, now);
+  if (detected.length) lastHands = detected;
+  else if (now - (lastHands[0]?.timestamp ?? 0) > 250) lastHands = [];
+
+  const before = performance.now();
+  const burstCount = bubbles.update(ctx, lastHands, now, dt);
+  for (let i = 0; i < burstCount; i++) audio.pop();
+  bubbles.draw(ctx, now);
+  status.textContent = `Catch the bubble with ${bubbles.targetLabel}!`;
+
+  // Hand indicators are deliberately subtle; no face analysis or recording is performed.
+  for (const hand of lastHands) {
+    const x = hand.x * window.innerWidth;
+    const y = hand.y * window.innerHeight;
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
+  void before;
+}
+
+function stop(): void {
+  running = false;
+  camera.stop();
+  tracker.close();
+  window.speechSynthesis?.cancel();
+}
+
+startButton.addEventListener('click', start);
+retryButton.addEventListener('click', start);
+pauseButton.addEventListener('click', () => {
+  paused = !paused;
+  pauseButton.textContent = paused ? 'Resume' : 'Pause';
+  status.textContent = paused ? 'Taking a little break!' : 'Let’s catch some bubbles!';
+  if (!paused) previousFrame = 0;
+});
+soundButton.addEventListener('click', () => {
+  const enabled = soundButton.getAttribute('aria-pressed') !== 'true';
+  soundButton.setAttribute('aria-pressed', String(enabled));
+  soundButton.textContent = enabled ? 'Sound on' : 'Sound off';
+  audio.setEnabled(enabled);
+});
+modeSelect.addEventListener('change', () => {
+  bubbles.setMode(modeSelect.value as import('./game/BubbleEngine').LearningMode);
+  status.textContent = `Ready to learn ${modeSelect.options[modeSelect.selectedIndex].text.toLowerCase()}!`;
+});
+window.addEventListener('pagehide', stop);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running) paused = true;
+});
