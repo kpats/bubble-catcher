@@ -40,12 +40,15 @@ resize();
 
 async function start(): Promise<void> {
   startButton.disabled = true;
+  startButton.textContent = 'Starting camera…';
   retryButton.disabled = true;
+  status.textContent = 'Getting the camera ready…';
   let cameraReady = false;
   try {
     await audio.unlock();
     await camera.start();
     cameraReady = true;
+    status.textContent = 'Camera ready! Getting hand tracking ready…';
     await tracker.initialize();
     welcome.hidden = true;
     errorPanel.hidden = true;
@@ -64,11 +67,13 @@ async function start(): Promise<void> {
     const detail = error instanceof Error ? error.message : 'Unknown startup error.';
     errorMessage.textContent = cameraReady
       ? `The camera is working, but hand tracking could not start. Check your internet connection and retry. Details: ${detail}`
-      : detail;
+      : detail || 'The camera could not start. Check camera permission and try again.';
     welcome.hidden = true;
     errorPanel.hidden = false;
+    status.textContent = cameraReady ? 'Hand tracking could not start.' : 'The camera could not start.';
   } finally {
     startButton.disabled = false;
+    startButton.textContent = "Let's play!";
     retryButton.disabled = false;
   }
 }
