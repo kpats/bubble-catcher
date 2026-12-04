@@ -34,9 +34,11 @@ let running = false;
 let paused = false;
 let previousFrame = 0;
 let lastHands: ReturnType<HandTracker['detect']> = [];
+let audioFailureMessage = '';
 
 function showAudioError(): void {
-  status.textContent = 'Prompt audio could not play. Check device volume and try again.';
+  audioFailureMessage = 'Prompt audio could not play. Check device volume and try again.';
+  status.textContent = audioFailureMessage;
 }
 
 function audioName(label: string): string {
@@ -55,6 +57,7 @@ window.addEventListener('resize', resize);
 resize();
 
 async function start(): Promise<void> {
+  audioFailureMessage = '';
   startButton.disabled = true;
   startButton.textContent = 'Starting camera…';
   retryButton.disabled = true;
@@ -74,7 +77,7 @@ async function start(): Promise<void> {
     errorPanel.hidden = true;
     pauseButton.hidden = false;
     repeatPromptButton.hidden = false;
-    status.textContent = `Find ${bubbles.targetLabel}`;
+    status.textContent = audioFailureMessage || `Find ${bubbles.targetLabel}`;
     running = true;
     paused = false;
     requestAnimationFrame(loop);
@@ -179,10 +182,12 @@ repeatPromptButton.addEventListener('click', () => {
     status.textContent = 'Sound is off. Turn sound on to hear the prompt.';
     return;
   }
+  audioFailureMessage = '';
   const started = audio.playClips([`find-${audioName(bubbles.targetLabel)}`], showAudioError);
   status.textContent = started
     ? `Find ${bubbles.targetLabel}`
     : 'Sound is off. Turn sound on to hear the prompt.';
+  if (!started) audioFailureMessage = status.textContent;
 });
 modeSelect.addEventListener('change', () => {
   bubbles.setMode(modeSelect.value as import('./game/BubbleEngine').LearningMode);
