@@ -112,7 +112,7 @@ function loop(now: number): void {
     audio.say(`Now find ${bubbles.targetPrompt}.`);
   }
   bubbles.draw(ctx, now);
-  status.textContent = `Catch the bubble with ${bubbles.targetLabel}!`;
+  status.textContent = `Find ${bubbles.targetPrompt}!`;
 
   // Hand indicators are deliberately subtle; no face analysis or recording is performed.
   for (const hand of lastHands) {
