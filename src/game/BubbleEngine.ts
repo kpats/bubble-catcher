@@ -19,6 +19,7 @@ export class BubbleEngine {
     const height = ctx.canvas.clientHeight;
     let newlyBurst = 0;
     this.caughtLabel = null;
+    this.ensureTargetBubble(width, height);
 
     if (this.bubbles.length < 7 && now - this.lastSpawn > 650) {
       this.spawn(width, height);
@@ -98,7 +99,7 @@ export class BubbleEngine {
     }
   }
 
-  private spawn(width: number, height: number): void {
+  private spawn(width: number, height: number, label = this.nextLabel()): void {
     const radius = 28 + Math.random() * 38;
     this.bubbles.push({
       id: this.nextId++,
@@ -112,8 +113,19 @@ export class BubbleEngine {
       opacity: 1,
       scale: 1,
       hue: Math.floor(Math.random() * 360),
-      label: this.nextLabel(),
+      label,
     });
+  }
+
+  private ensureTargetBubble(width: number, height: number): void {
+    const target = this.targetLabel;
+    if (this.bubbles.some(bubble => bubble.label === target && bubble.state !== 'bursting')) return;
+    if (this.bubbles.length >= 7) {
+      const replaceIndex = this.bubbles.findIndex(bubble => bubble.state === 'floating');
+      if (replaceIndex < 0) return;
+      this.bubbles.splice(replaceIndex, 1);
+    }
+    this.spawn(width, height, target);
   }
 
   private nextLabel(): string {
