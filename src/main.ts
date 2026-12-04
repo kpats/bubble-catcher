@@ -66,7 +66,7 @@ async function start(): Promise<void> {
     errorPanel.hidden = true;
     pauseButton.hidden = false;
     repeatPromptButton.hidden = false;
-    status.textContent = 'Move your hands and catch the bubbles!';
+    status.textContent = `Find ${bubbles.targetPrompt}!`;
     running = true;
     paused = false;
     requestAnimationFrame(loop);
@@ -110,9 +110,9 @@ function loop(now: number): void {
   if (caught) {
     audio.say(successMessage(caught, modeSelect.value));
     audio.say(`Now find ${bubbles.targetPrompt}.`);
+    status.textContent = `Find ${bubbles.targetPrompt}!`;
   }
   bubbles.draw(ctx, now);
-  status.textContent = `Find ${bubbles.targetPrompt}!`;
 
   // Hand indicators are deliberately subtle; no face analysis or recording is performed.
   for (const hand of lastHands) {
@@ -155,7 +155,7 @@ retryButton.addEventListener('click', start);
 pauseButton.addEventListener('click', () => {
   paused = !paused;
   pauseButton.textContent = paused ? 'Resume' : 'Pause';
-  status.textContent = paused ? 'Taking a little break!' : 'Let’s catch some bubbles!';
+  status.textContent = paused ? 'Taking a little break!' : `Find ${bubbles.targetPrompt}!`;
   if (!paused) previousFrame = 0;
 });
 soundButton.addEventListener('click', () => {
