@@ -28,17 +28,24 @@ export class AudioManager {
 
   get isEnabled(): boolean { return this.enabled; }
 
-  say(text: string, interrupt = false): boolean {
+  say(text: string, interrupt = false, onSpeechError?: () => void, onSpeechStart?: () => void): boolean {
     if (!this.enabled || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return false;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-IN';
+    utterance.lang = 'en-US';
     utterance.rate = .88;
     utterance.pitch = 1.12;
-    const femaleVoice = speechSynthesis.getVoices().find(v =>
-      /female|samantha|zira|heera|google.*english/i.test(v.name),
-    );
-    if (femaleVoice) utterance.voice = femaleVoice;
-    if (interrupt) window.speechSynthesis.cancel();
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(v => /female|samantha|zira|heera|google.*english/i.test(v.name))
+      ?? voices.find(v => v.lang.toLowerCase().startsWith('en'));
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+      utterance.lang = preferredVoice.lang;
+    }
+    utterance.onerror = () => onSpeechError?.();
+    utterance.onstart = () => onSpeechStart?.();
+    // Avoid cancel()+speak() back-to-back. Safari and embedded webviews may
+    // discard the new utterance while the old speech queue is being cleared.
+    if (interrupt && window.speechSynthesis.speaking) return false;
     try {
       window.speechSynthesis.speak(utterance);
       return true;
@@ -48,7 +55,4 @@ export class AudioManager {
     }
   }
 
-  stopSpeaking(): void {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  }
 }
